@@ -1,0 +1,41 @@
+{
+  "users": 50,
+  "settings": {
+    "ema": [
+      0.08,
+      4.0
+    ]
+  },
+  "paired": {
+    "ema": {
+      "LogLoss": {
+        "n": 50,
+        "base": 0.38214502,
+        "corrected": 0.3296764,
+        "delta": -0.05246862,
+        "improved": 49
+      },
+      "RMSE(bins)": {
+        "n": 50,
+        "base": 0.09237656,
+        "corrected": 0.05178628,
+        "delta": -0.04059028,
+        "improved": 48
+      },
+      "AUC": {
+        "n": 50,
+        "base": 0.67515492,
+        "corrected": 0.7383275,
+        "delta": 0.06317257999999999,
+        "improved": 47
+      }
+    }
+  },
+  "logloss_ci99_bca": [
+    -0.08927938215144056,
+    -0.032658760333239376
+  ],
+  "export_wall_seconds": 330.29,
+  "configuration": "FSRS-6-short-secs-equalize_test_with_non_secs",
+  "test_key_and_label_matches_vs_day_protocol": 50
+}

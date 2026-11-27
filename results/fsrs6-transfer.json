@@ -1,0 +1,39 @@
+{
+  "users": [
+    26,
+    75
+  ],
+  "settings": [
+    0.08,
+    4.0
+  ],
+  "export_wall_seconds": 165.52,
+  "benchmark_file": "FSRS-6-short.jsonl",
+  "metrics": {
+    "LogLoss": {
+      "n": 50,
+      "base": 0.36064302,
+      "corrected": 0.32034926,
+      "delta": -0.040293760000000005,
+      "improved": 50
+    },
+    "RMSE(bins)": {
+      "n": 50,
+      "base": 0.06677544,
+      "corrected": 0.04131536,
+      "delta": -0.02546008,
+      "improved": 50
+    },
+    "AUC": {
+      "n": 50,
+      "base": 0.68650128,
+      "corrected": 0.74648344,
+      "delta": 0.05998216000000001,
+      "improved": 47
+    }
+  },
+  "logloss_ci99_bca": [
+    -0.08121113,
+    -0.02333425
+  ]
+}
