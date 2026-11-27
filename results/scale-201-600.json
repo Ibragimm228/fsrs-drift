@@ -1,0 +1,169 @@
+{
+  "benchmark_commit": "57c0b0700c8a63cc7b68ffb9c8270271db8fd021",
+  "dataset_revision": "75299740cff05894ef42d7ad990666691efdd2da",
+  "benchmark_configuration": "FSRS-7-short-secs-recency-equalize_test_with_non_secs",
+  "tuning_users": [
+    1,
+    25
+  ],
+  "settings": {
+    "ema": [
+      0.08,
+      4.0
+    ],
+    "strict-lag": [
+      0.02,
+      2.0
+    ]
+  },
+  "ci": {
+    "unit": "paired user",
+    "method": "BCa",
+    "resamples": 9999,
+    "seed": 42
+  },
+  "201-600": {
+    "users": 400,
+    "reviews": 13603515,
+    "paired": {
+      "ema": {
+        "LogLoss": {
+          "n": 400,
+          "base": 0.356604795,
+          "corrected": 0.3264481825,
+          "delta": -0.0301566125,
+          "improved": 381,
+          "share_improved": 0.9525,
+          "ties": 0,
+          "bca_99_ci": [
+            -0.04007864268540701,
+            -0.023738594199221433
+          ]
+        },
+        "RMSE(bins)": {
+          "n": 400,
+          "base": 0.0621925775,
+          "corrected": 0.0440819075,
+          "delta": -0.01811067,
+          "improved": 391,
+          "share_improved": 0.9775,
+          "ties": 0
+        },
+        "AUC": {
+          "n": 397,
+          "base": 0.7199430327455919,
+          "corrected": 0.7684623274559194,
+          "delta": 0.04851929471032746,
+          "improved": 370,
+          "share_improved": 0.9319899244332494,
+          "ties": 0
+        }
+      },
+      "strict-lag": {
+        "LogLoss": {
+          "n": 400,
+          "base": 0.356604795,
+          "corrected": 0.3497887875,
+          "delta": -0.006816007500000001,
+          "improved": 364,
+          "share_improved": 0.91,
+          "ties": 1,
+          "bca_99_ci": [
+            -0.01024235845062623,
+            -0.004979137202023727
+          ]
+        },
+        "RMSE(bins)": {
+          "n": 400,
+          "base": 0.0621925775,
+          "corrected": 0.0575151275,
+          "delta": -0.00467745,
+          "improved": 341,
+          "share_improved": 0.8525,
+          "ties": 1
+        },
+        "AUC": {
+          "n": 397,
+          "base": 0.7199430327455919,
+          "corrected": 0.7310440453400504,
+          "delta": 0.011101012594458438,
+          "improved": 338,
+          "share_improved": 0.8513853904282116,
+          "ties": 0
+        }
+      }
+    }
+  },
+  "26-600": {
+    "users": 575,
+    "reviews": 19480095,
+    "paired": {
+      "ema": {
+        "LogLoss": {
+          "n": 575,
+          "base": 0.35222469391304345,
+          "corrected": 0.3217688939130435,
+          "delta": -0.030455799999999998,
+          "improved": 546,
+          "share_improved": 0.9495652173913044,
+          "ties": 0,
+          "bca_99_ci": [
+            -0.03806979459812108,
+            -0.024812120222487532
+          ]
+        },
+        "RMSE(bins)": {
+          "n": 575,
+          "base": 0.06110088521739131,
+          "corrected": 0.04308448,
+          "delta": -0.018016405217391302,
+          "improved": 561,
+          "share_improved": 0.9756521739130435,
+          "ties": 0
+        },
+        "AUC": {
+          "n": 570,
+          "base": 0.7205838438596491,
+          "corrected": 0.7696005350877193,
+          "delta": 0.04901669122807017,
+          "improved": 529,
+          "share_improved": 0.9280701754385965,
+          "ties": 0
+        }
+      },
+      "strict-lag": {
+        "LogLoss": {
+          "n": 575,
+          "base": 0.35222469391304345,
+          "corrected": 0.3454302782608696,
+          "delta": -0.006794415652173912,
+          "improved": 519,
+          "share_improved": 0.9026086956521739,
+          "ties": 1,
+          "bca_99_ci": [
+            -0.009389867518231208,
+            -0.005255419657084071
+          ]
+        },
+        "RMSE(bins)": {
+          "n": 575,
+          "base": 0.06110088521739131,
+          "corrected": 0.05639102782608696,
+          "delta": -0.004709857391304347,
+          "improved": 493,
+          "share_improved": 0.8573913043478261,
+          "ties": 1
+        },
+        "AUC": {
+          "n": 570,
+          "base": 0.7205838438596491,
+          "corrected": 0.7316027052631578,
+          "delta": 0.011018861403508771,
+          "improved": 481,
+          "share_improved": 0.843859649122807,
+          "ties": 0
+        }
+      }
+    }
+  }
+}

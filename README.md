@@ -1,6 +1,6 @@
 # fsrs-drift: user-level drift correction for spaced-repetition models
 
-**Finding.** Per-card memory models (FSRS) ignore a strong, cheap signal: how the *user* is doing right now across *all* cards. A 2-hyperparameter online correction on top of FSRS-7 cuts held-out LogLoss by **9%** on the open [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) (Anki, `anki-revlogs-10k`), moving a 34-parameter model past GRU, LSTM and the 2.7M-parameter RWKV-Curve. It does not beat RWKV-Instant.
+**Finding.** Per-card memory models (FSRS) ignore a strong, cheap signal: how the *user* is doing right now across *all* cards. A 2-hyperparameter online correction on top of FSRS-7 cuts held-out LogLoss by **8.6%** (575 held-out users) on the open [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) (Anki, `anki-revlogs-10k`), moving a 34-parameter model past GRU, LSTM and the 2.7M-parameter RWKV-Curve. It does not beat RWKV-Instant.
 
 ## Method
 
@@ -35,6 +35,10 @@ Metrics are per-user means: LogLoss ↓ / RMSE(bins) ↓ / AUC ↑. Baselines ar
 
 Users 51–200 (fully frozen replication): ΔLogLoss = −0.0299, 99% BCa CI [−0.0442, −0.0212]; 140/150 users improved. Strict-lag: −0.0065 [−0.0102, −0.0044], 131/150.
 
+**Scale-up, users 201–600 (frozen, never seen):** LogLoss 0.3566 → 0.3264, ΔLogLoss −0.0302 [−0.0401, −0.0237], 381/400 users improved; strict-lag −0.0068 [−0.0102, −0.0050], 364/400.
+
+**All held-out users 26–600 (575):** LogLoss 0.3522 → 0.3218, ΔLogLoss −0.0305 [−0.0381, −0.0248], 546/575 improved; RMSE(bins) 0.0611 → 0.0431; AUC 0.721 → 0.770.
+
 **Transfer to FSRS-6, no retuning** (users 26–75): LogLoss 0.3606 → 0.3204, all 50 users improved.
 
 ![calibration](results/calibration.png)
@@ -55,7 +59,7 @@ Users 51–200 (fully frozen replication): ΔLogLoss = −0.0299, 99% BCa CI [�
 
 ## Limitations
 
-- 200 of the 10k users (about 6.4M test reviews); the full run is the next step.
+- 600 of the 10k users; the full 10k run (~80 CPU-hours) is the next step.
 - This is a gain in **predicting the outcome of a review**, not yet in scheduling. Intervals are chosen days in advance, when today's state is unknown; only the strict-lag part is available then. The full version matters for in-session decisions: card ordering, fatigue detection, "stop for today", load balancing.
 - Hyperparameters are global; per-user tuning was not tried.
 
