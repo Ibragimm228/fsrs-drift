@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref}
+\graphicspath{{results/}{../results/}}
+\title{The Session Blind Spot of Per-Item Memory Models:\\A Two-Parameter Online Correction for FSRS and HLR}
+\author{Ibragim}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Widely deployed spaced-repetition models such as FSRS (Anki) and Half-Life Regression (Duolingo) predict recall for each item independently and ignore how a learner is performing across items right now.
+We show that this omission is costly and cheap to fix.
+A single per-learner state, an exponential moving average of the base model's residuals that is updated after every answer, shifts the base model's logit.
+With two hyperparameters tuned on 25 users and then frozen, it reduces FSRS-7 log loss by 8.6\% on 575 held-out Anki users of the open srs-benchmark (546/575 users improved; paired 99\% CI excludes zero).
+This brings a 34-parameter model ahead of GRU, LSTM and a 2.7M-parameter RWKV variant; the only model that remains better is RWKV-Instant, which also sees other cards' outcomes.
+The correction transfers to FSRS-6 and to Duolingo HLR ($-3.3\%$) without changing the base model.
+It gives almost nothing on knowledge-tracing baselines that already encode learner history ($-0.4\%$ on ASSISTments, $-0.03\%$ on EdNet).
+We therefore attribute the gain to a specific blind spot, cross-item session state, rather than to a generally better predictor.
+Code and reproduction scripts are public.
+\end{abstract}
+
+\section{Introduction}
+Spaced-repetition schedulers decide when to show an item again from a predicted probability of recall.
+State-of-the-art open models, FSRS in particular, are fitted per user but evaluate each card's history in isolation.
+Human performance, however, fluctuates with fatigue, attention and context, and those fluctuations affect all items at once.
+The srs-benchmark~\cite{srsbench} hints at this: MOVING-AVG, a zero-parameter baseline that tracks recent success across all cards, almost matches FSRS-7 in log loss.
+We ask whether combining the two closes the gap to large sequence models, and where such a correction stops helping.
+
+\textbf{Contributions.}
+(1) A model-agnostic, causal, two-parameter correction for any probabilistic recall model.
+(2) A frozen-hyperparameter evaluation on the srs-benchmark with leakage audits.
+(3) A cross-dataset study (Duolingo, ASSISTments, EdNet) that locates where the gain comes from.
+
+\section{Method}
+For learner $u$, order all interactions chronologically across items.
+Let $p_t$ be the base model's prediction for interaction $t$ and $y_t\in\{0,1\}$ its outcome.
+The corrected prediction and the state update are
+\begin{align}
+\hat p_t &= \sigma\big(\operatorname{logit}(p_t) + g\, s_t\big), \\
+s_{t+1} &= (1-a)\, s_t + a\,(y_t - p_t), \qquad s_0 = 0 .
+\end{align}
+$\hat p_t$ depends only on outcomes before $t$, the same predict--observe--update protocol the benchmark's MOVING-AVG baseline uses.
+In the \emph{strict-lag} variant, $s$ is frozen within a day (or session), so it uses only earlier days; this is the information available when an interval is scheduled.
+
+\section{Experimental setup}
+\textbf{Anki.} srs-benchmark commit \texttt{57c0b07}, dataset \texttt{anki-revlogs-10k}, FSRS-7 with recency weighting, fractional intervals, and the test set equalized to non-same-day reviews; per-review predictions come from the benchmark's \texttt{TimeSeriesSplit} folds.
+$a=0.08$, $g=4$ (strict-lag: $a=0.02$, $g=2$) were chosen on users 1--25 and never retuned.
+Metrics are the benchmark's per-user means of log loss, RMSE(bins) and AUC; confidence intervals are 99\% BCa bootstraps over paired users.
+
+\textbf{Leakage audit.} We found no duplicated test reviews across folds; each card appears at most once per test day, so same-day signal comes only from \emph{other} cards already answered; \texttt{day\_offset} is monotone in review order; replaying MOVING-AVG from our exports reproduces the published value to six decimals; and a unit test confirms that changing current or future labels never changes earlier predictions.
+
+\textbf{Other datasets.} Duolingo HLR traces~\cite{hlr}, ASSISTments 2009--10 and an EdNet KT1 sample~\cite{ednet}, split by student into 50\% fit, 10\% tune and 40\% test.
+Base models: HLR; an item+skill logistic model; and a history-aware logistic model (Best-LR/PFA-style features~\cite{gervet}).
+Sessions are defined by one-hour gaps (assignment blocks for ASSISTments).
+
+\section{Results}
+\begin{table}[h]\centering
+\begin{tabular}{lrrrr}\toprule
+Model (Anki, users 26--200) & Params & LogLoss$\downarrow$ & RMSE(bins)$\downarrow$ & AUC$\uparrow$\\\midrule
+FSRS-6 & 21 & 0.3530 & 0.0667 & 0.699\\
+FSRS-7 recency & 34 & 0.3422 & 0.0586 & 0.722\\
+MOVING-AVG & 0 & 0.3374 & 0.0580 & 0.703\\
+GRU & 503 & 0.3383 & 0.0555 & 0.732\\
+LSTM & 8869 & 0.3384 & 0.0539 & 0.729\\
+RWKV-Curve & 2.7M & 0.3224 & 0.0548 & 0.767\\
+RWKV-Instant & 2.7M & \textbf{0.2776} & \textbf{0.0250} & \textbf{0.834}\\
+FSRS-7 + strict-lag EMA & 34+2 & 0.3355 & 0.0538 & 0.733\\
+FSRS-7 + EMA & 34+2 & 0.3111 & 0.0408 & 0.772\\\bottomrule
+\end{tabular}
+\caption{Same users and identical test reviews; baseline numbers are the benchmark's published per-user results.}
+\end{table}
+
+On all 575 held-out users (26--600), log loss drops from 0.3522 to 0.3218 ($\Delta=-0.0305$, 99\% CI $[-0.0381,-0.0248]$; 546/575 users improved), RMSE(bins) from 0.0611 to 0.0431, and AUC rises from 0.721 to 0.770.
+Strict-lag gives $\Delta=-0.0068$ $[-0.0094,-0.0053]$ (519/575 improved).
+Applied unchanged to FSRS-6 (users 26--75), log loss drops from 0.3606 to 0.3204 and all 50 users improve.
+
+\textbf{Where the gain comes from.}
+The gain grows with position in the day: slightly negative on the first review, and $+0.022$ log loss after the 50th.
+Reviews with $|s|\ge 0.2$ are 6.6\% of the data and 72.8\% of the improvement.
+Shuffling reviews within each day keeps about two thirds of the gain.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{calibration.png}
+\caption{Calibration of FSRS-7 recency before and after EMA correction on held-out Anki users 26--200.}
+\label{fig:calibration}
+\end{figure}
+
+\begin{table}[h]\centering
+\begin{tabular}{llr}\toprule
+Dataset & Base model & $\Delta$LogLoss (99\% CI)\\\midrule
+Duolingo & HLR & $-0.0188$ $[-0.0211,-0.0167]$\\
+ASSISTments & item+skill & $-0.0542$ $[-0.0643,-0.0450]$\\
+ASSISTments & history-aware & $-0.0024$ $[-0.0034,-0.0014]$\\
+EdNet & item+skill & $-0.0202$ $[-0.0226,-0.0179]$\\
+EdNet & history-aware & $-0.0002$ $[-0.0003,-0.0001]$\\\bottomrule
+\end{tabular}
+\caption{Cross-dataset transfer; $a$ and $g$ are tuned on dev students per dataset.}
+\end{table}
+
+\section{Discussion and limitations}
+Every srs-benchmark model except RWKV is card-local; even the 34-feature logistic regression only uses the current card's history.
+RWKV-Instant, the strongest model, does see other cards' outcomes through a user-wide recurrent state.
+Our results suggest that a large part of the gap between per-card models and RWKV comes from this cross-item state, and that two parameters recover a substantial share of it.
+Knowledge-tracing models that already track learner history gain little, which supports this explanation.
+
+Limitations:
+\begin{itemize}
+\item The correction improves outcome prediction, not scheduling directly. At scheduling time only the strict-lag part is available, and it gives about $-2\%$ log loss.
+\item It lowers per-student AUC on the knowledge-tracing baselines.
+\item Hyperparameters are global.
+\item The Anki evaluation currently covers 600 of 10{,}000 users; the full run is in progress.
+\end{itemize}
+
+Within-session signal is still useful for session-level decisions: card ordering, fatigue detection and ``stop for today'' prompts.
+
+\begin{thebibliography}{9}
+\bibitem{srsbench} Open Spaced Repetition. SRS Benchmark. \url{https://github.com/open-spaced-repetition/srs-benchmark}.
+\bibitem{hlr} B.~Settles and B.~Meeder. A trainable spaced repetition model for language learning. ACL 2016.
+\bibitem{ednet} Y.~Choi et al. EdNet: A large-scale hierarchical dataset in education. AIED 2020.
+\bibitem{gervet} T.~Gervet, K.~Koedinger, J.~Schneider, T.~Mitchell. When is deep learning the best approach to knowledge tracing? JEDM 2020.
+\end{thebibliography}
+\end{document}
