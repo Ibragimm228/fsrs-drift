@@ -1,0 +1,687 @@
+{
+  "seed": 42,
+  "split": "50% train, 10% dev, 40% test, disjoint students",
+  "tuning": {
+    "alpha_grid": [
+      0.02,
+      0.08,
+      0.2,
+      0.5
+    ],
+    "gain_grid": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "objective": "student-mean LogLoss"
+  },
+  "bootstrap": {
+    "unit": "paired test student",
+    "method": "BCa",
+    "confidence": 0.99,
+    "resamples": 9999
+  },
+  "sources": {
+    "Duolingo HLR": {
+      "url": "https://dataverse.harvard.edu/api/access/datafile/3091087",
+      "bytes": 379004009,
+      "use": "used; deterministic 1/8 user sample"
+    },
+    "ASSISTments 2009\u20132010": {
+      "url": "https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010",
+      "bytes": 64412812,
+      "use": "used; publisher's corrected collapsed-skill CSV"
+    },
+    "ASSISTments 2012\u20132013": {
+      "url": "https://base.ustc.edu.cn/data/ASSISTment/2012-2013-data-with-predictions-4-final.zip",
+      "bytes": 576365408,
+      "use": "public mirror; not evaluated"
+    },
+    "EdNet KT1": {
+      "url": "https://bit.ly/ednet_kt1",
+      "bytes": 1201163816,
+      "use": "used; random sample of 12,000 student files"
+    },
+    "Junyi 2015": {
+      "url": "https://base.ustc.edu.cn/data/JunyiAcademy_Math_Practicing_Log/junyi.rar",
+      "bytes": 1295551222,
+      "use": "public noncommercial mirror; not evaluated"
+    }
+  },
+  "datasets": {
+    "Duolingo HLR": {
+      "splits": {
+        "train": {
+          "students": 7251,
+          "rows": 811561,
+          "outcomes": 1484177,
+          "students_with_multiple_sessions": 3867
+        },
+        "dev": {
+          "students": 1450,
+          "rows": 160484,
+          "outcomes": 297631,
+          "students_with_multiple_sessions": 774
+        },
+        "test": {
+          "students": 5802,
+          "rows": 658672,
+          "outcomes": 1206243,
+          "students_with_multiple_sessions": 3035
+        }
+      },
+      "audit": {
+        "removed_exact_duplicates": 18,
+        "excluded_ambiguous_rows": 42,
+        "duplicate_interaction_keys": 0,
+        "negative_time_transitions": 0,
+        "prediction_batches": 115501,
+        "session_blocks": 40848
+      },
+      "models": {
+        "HLR": {
+          "base": {
+            "student_mean": {
+              "LogLoss": 0.5766004665581023,
+              "AUC": 0.523664497886962,
+              "RMSE": 0.30032847290988934
+            },
+            "pooled": {
+              "LogLoss": 0.5770175285566975,
+              "AUC": 0.5425414023050501,
+              "RMSE": 0.3084195067326303
+            },
+            "students_with_auc": 5159
+          },
+          "ema": {
+            "student_mean": {
+              "LogLoss": 0.5578194573940142,
+              "AUC": 0.5092653299384154,
+              "RMSE": 0.2984639967089504
+            },
+            "pooled": {
+              "LogLoss": 0.5487386218441932,
+              "AUC": 0.5569947205148307,
+              "RMSE": 0.30632897938924736
+            },
+            "students_with_auc": 5159,
+            "alpha": 0.5,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.5664018651553411,
+            "delta_student_mean_logloss": -0.01878100916408797,
+            "bca_99_ci": [
+              -0.021134667087114253,
+              -0.016739423991246036
+            ],
+            "share_students_improved": 0.6284039986211651,
+            "students_improved": 3646
+          },
+          "ema_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.5610763831860531,
+              "AUC": 0.5084986651138645,
+              "RMSE": 0.2987336444868865
+            },
+            "pooled": {
+              "LogLoss": 0.5500054289114569,
+              "AUC": 0.5572283928222478,
+              "RMSE": 0.3060735551664434
+            },
+            "students_with_auc": 5159,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.015524083372048967,
+            "bca_99_ci": [
+              -0.017352308195931577,
+              -0.014065868886834473
+            ],
+            "share_students_improved": 0.6499482936918304,
+            "students_improved": 3771
+          },
+          "strict-lag": {
+            "student_mean": {
+              "LogLoss": 0.5674746661450728,
+              "AUC": 0.5193684346456713,
+              "RMSE": 0.2993513229687165
+            },
+            "pooled": {
+              "LogLoss": 0.559024592752777,
+              "AUC": 0.5491998269090271,
+              "RMSE": 0.3071620389449286
+            },
+            "students_with_auc": 5159,
+            "alpha": 0.5,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.5754610850340827,
+            "delta_student_mean_logloss": -0.009125800413029336,
+            "bca_99_ci": [
+              -0.010606958843372052,
+              -0.007860440848087593
+            ],
+            "share_students_improved": 0.5091347811099621,
+            "students_improved": 2954
+          },
+          "strict-lag_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.5736821715925023,
+              "AUC": 0.5216241440731868,
+              "RMSE": 0.30006563178771334
+            },
+            "pooled": {
+              "LogLoss": 0.5685232963275223,
+              "AUC": 0.5471081888787763,
+              "RMSE": 0.30778371870503135
+            },
+            "students_with_auc": 5159,
+            "alpha": 0.02,
+            "gain": 2.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.002918294965599791,
+            "bca_99_ci": [
+              -0.0033862818013383044,
+              -0.0026092983362223515
+            ],
+            "share_students_improved": 0.541709755256808,
+            "students_improved": 3143
+          }
+        }
+      }
+    },
+    "ASSISTments 2009\u20132010": {
+      "splits": {
+        "train": {
+          "students": 2108,
+          "rows": 176991,
+          "outcomes": 176991,
+          "students_with_multiple_sessions": 1796
+        },
+        "dev": {
+          "students": 422,
+          "rows": 35641,
+          "outcomes": 35641,
+          "students_with_multiple_sessions": 350
+        },
+        "test": {
+          "students": 1687,
+          "rows": 134228,
+          "outcomes": 134228,
+          "students_with_multiple_sessions": 1390
+        }
+      },
+      "audit": {
+        "removed_exact_duplicates": 0,
+        "excluded_ambiguous_rows": 0,
+        "duplicate_interaction_keys": 0,
+        "negative_time_transitions": 0,
+        "prediction_batches": 346860,
+        "session_blocks": 75829
+      },
+      "models": {
+        "IRT-style LR": {
+          "base": {
+            "student_mean": {
+              "LogLoss": 0.6232884173988943,
+              "AUC": 0.6650746994630976,
+              "RMSE": 0.45360192296059426
+            },
+            "pooled": {
+              "LogLoss": 0.5946751043558398,
+              "AUC": 0.6981913397489289,
+              "RMSE": 0.4519142847581791
+            },
+            "students_with_auc": 1433
+          },
+          "ema": {
+            "student_mean": {
+              "LogLoss": 0.5691096210490512,
+              "AUC": 0.6255967772671645,
+              "RMSE": 0.42704834376483974
+            },
+            "pooled": {
+              "LogLoss": 0.549920216705025,
+              "AUC": 0.7599886418631676,
+              "RMSE": 0.4296128066050876
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.2,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.5573226400455986,
+            "delta_student_mean_logloss": -0.05417879634984306,
+            "bca_99_ci": [
+              -0.06432471632652069,
+              -0.0450412345119148
+            ],
+            "share_students_improved": 0.5791345583876705,
+            "students_improved": 977
+          },
+          "ema_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.5745759976794161,
+              "AUC": 0.6386084825278822,
+              "RMSE": 0.43115401985187723
+            },
+            "pooled": {
+              "LogLoss": 0.5447415181457724,
+              "AUC": 0.7639467422760269,
+              "RMSE": 0.42761820233929976
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.04871241971947815,
+            "bca_99_ci": [
+              -0.056574686190685966,
+              -0.041829193165933864
+            ],
+            "share_students_improved": 0.6318909306461173,
+            "students_improved": 1066
+          },
+          "strict-lag": {
+            "student_mean": {
+              "LogLoss": 0.599321957331843,
+              "AUC": 0.6382267264019491,
+              "RMSE": 0.4422265074177717
+            },
+            "pooled": {
+              "LogLoss": 0.5652337390266231,
+              "AUC": 0.7417761137242849,
+              "RMSE": 0.4376751052227175
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.5874512959481532,
+            "delta_student_mean_logloss": -0.0239664600670513,
+            "bca_99_ci": [
+              -0.03000769494956611,
+              -0.018909051072986925
+            ],
+            "share_students_improved": 0.47895672791938354,
+            "students_improved": 808
+          },
+          "strict-lag_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.6126015700322694,
+              "AUC": 0.6609562477787218,
+              "RMSE": 0.44903841753586493
+            },
+            "pooled": {
+              "LogLoss": 0.5741392036200014,
+              "AUC": 0.7294921790892037,
+              "RMSE": 0.4421693870640662
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.02,
+            "gain": 2.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.010686847366624912,
+            "bca_99_ci": [
+              -0.013214898185161326,
+              -0.008825329138493283
+            ],
+            "share_students_improved": 0.5530527563722585,
+            "students_improved": 933
+          }
+        },
+        "PFA-style LR": {
+          "base": {
+            "student_mean": {
+              "LogLoss": 0.5571506729865713,
+              "AUC": 0.6336729520919043,
+              "RMSE": 0.4225616730291254
+            },
+            "pooled": {
+              "LogLoss": 0.5373015332241334,
+              "AUC": 0.7734765200104946,
+              "RMSE": 0.4245207395053718
+            },
+            "students_with_auc": 1433
+          },
+          "ema": {
+            "student_mean": {
+              "LogLoss": 0.5547383159787717,
+              "AUC": 0.6302640471087496,
+              "RMSE": 0.42069276063465594
+            },
+            "pooled": {
+              "LogLoss": 0.5317463527272694,
+              "AUC": 0.7791615976958749,
+              "RMSE": 0.4215679310693602
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.08,
+            "gain": 2.0,
+            "dev_student_mean_logloss": 0.5471884912541088,
+            "delta_student_mean_logloss": -0.0024123570077995305,
+            "bca_99_ci": [
+              -0.003444369765619142,
+              -0.0014156600996877672
+            ],
+            "share_students_improved": 0.4825133372851215,
+            "students_improved": 814
+          },
+          "ema_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.556866041685616,
+              "AUC": 0.6238081326737186,
+              "RMSE": 0.42079039369049825
+            },
+            "pooled": {
+              "LogLoss": 0.5343162002389422,
+              "AUC": 0.7774540329928774,
+              "RMSE": 0.42250793593378083
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.0002846313009552072,
+            "bca_99_ci": [
+              -0.0021370661364611167,
+              0.001530488491895612
+            ],
+            "share_students_improved": 0.4060462359217546,
+            "students_improved": 685
+          },
+          "strict-lag": {
+            "student_mean": {
+              "LogLoss": 0.5571150441037926,
+              "AUC": 0.628843728802706,
+              "RMSE": 0.4220611191818733
+            },
+            "pooled": {
+              "LogLoss": 0.5360522945838987,
+              "AUC": 0.7749622588401563,
+              "RMSE": 0.42377371898474686
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.08,
+            "gain": 2.0,
+            "dev_student_mean_logloss": 0.5495367374078948,
+            "delta_student_mean_logloss": -3.5628882778499604e-05,
+            "bca_99_ci": [
+              -0.0007995829844085962,
+              0.0006930161820797505
+            ],
+            "share_students_improved": 0.3965619442797866,
+            "students_improved": 669
+          },
+          "strict-lag_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.5566015383443464,
+              "AUC": 0.6316997554894224,
+              "RMSE": 0.4221494793970471
+            },
+            "pooled": {
+              "LogLoss": 0.5354310607376217,
+              "AUC": 0.7754366517233241,
+              "RMSE": 0.4235402920022931
+            },
+            "students_with_auc": 1433,
+            "alpha": 0.02,
+            "gain": 2.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.0005491346422247972,
+            "bca_99_ci": [
+              -0.0008805009086009703,
+              -0.0002689097324736244
+            ],
+            "share_students_improved": 0.4054534676941316,
+            "students_improved": 684
+          }
+        }
+      }
+    },
+    "EdNet KT1": {
+      "splits": {
+        "train": {
+          "students": 5988,
+          "rows": 719114,
+          "outcomes": 719114,
+          "students_with_multiple_sessions": 2119
+        },
+        "dev": {
+          "students": 1198,
+          "rows": 157860,
+          "outcomes": 157860,
+          "students_with_multiple_sessions": 437
+        },
+        "test": {
+          "students": 4791,
+          "rows": 625953,
+          "outcomes": 625953,
+          "students_with_multiple_sessions": 1734
+        }
+      },
+      "audit": {
+        "removed_exact_duplicates": 21,
+        "excluded_ambiguous_rows": 23295,
+        "duplicate_interaction_keys": 0,
+        "negative_time_transitions": 0,
+        "prediction_batches": 1155549,
+        "session_blocks": 75174,
+        "excluded_blank_answers": 487
+      },
+      "models": {
+        "IRT-style LR": {
+          "base": {
+            "student_mean": {
+              "LogLoss": 0.6640508445571448,
+              "AUC": 0.6965498932880909,
+              "RMSE": 0.4774324618948388
+            },
+            "pooled": {
+              "LogLoss": 0.5772403695613425,
+              "AUC": 0.7090322710629916,
+              "RMSE": 0.44343469446607425
+            },
+            "students_with_auc": 4441
+          },
+          "ema": {
+            "student_mean": {
+              "LogLoss": 0.6438888709757237,
+              "AUC": 0.6562978390725095,
+              "RMSE": 0.46898296082198193
+            },
+            "pooled": {
+              "LogLoss": 0.5562773342983464,
+              "AUC": 0.7398045878468887,
+              "RMSE": 0.43384261404958224
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.6411753231368427,
+            "delta_student_mean_logloss": -0.020161973581421157,
+            "bca_99_ci": [
+              -0.022559865515736997,
+              -0.017887837058301468
+            ],
+            "share_students_improved": 0.4675433103736172,
+            "students_improved": 2240
+          },
+          "ema_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.6438888709757237,
+              "AUC": 0.6562978390725095,
+              "RMSE": 0.46898296082198193
+            },
+            "pooled": {
+              "LogLoss": 0.5562773342983464,
+              "AUC": 0.7398045878468887,
+              "RMSE": 0.43384261404958224
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.020161973581421157,
+            "bca_99_ci": [
+              -0.022559865515736997,
+              -0.017887837058301468
+            ],
+            "share_students_improved": 0.4675433103736172,
+            "students_improved": 2240
+          },
+          "strict-lag": {
+            "student_mean": {
+              "LogLoss": 0.659252495613583,
+              "AUC": 0.6882397393450289,
+              "RMSE": 0.47551293530446087
+            },
+            "pooled": {
+              "LogLoss": 0.565016271862624,
+              "AUC": 0.7282152766535294,
+              "RMSE": 0.43806001717651866
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.6523053737592784,
+            "delta_student_mean_logloss": -0.004798348943561855,
+            "bca_99_ci": [
+              -0.005904127675655362,
+              -0.0037728337252852795
+            ],
+            "share_students_improved": 0.2018367772907535,
+            "students_improved": 967
+          },
+          "strict-lag_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.661211498183771,
+              "AUC": 0.6953420522679985,
+              "RMSE": 0.4762198101925856
+            },
+            "pooled": {
+              "LogLoss": 0.5623304737416972,
+              "AUC": 0.7313323974179623,
+              "RMSE": 0.4365308647968967
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.02,
+            "gain": 2.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.002839346373373877,
+            "bca_99_ci": [
+              -0.003279880280266326,
+              -0.00247108872752646
+            ],
+            "share_students_improved": 0.2598622417031935,
+            "students_improved": 1245
+          }
+        },
+        "PFA-style LR": {
+          "base": {
+            "student_mean": {
+              "LogLoss": 0.6355166736816119,
+              "AUC": 0.6402310583931263,
+              "RMSE": 0.465075450206512
+            },
+            "pooled": {
+              "LogLoss": 0.552883381719871,
+              "AUC": 0.7444649655917717,
+              "RMSE": 0.4321634482606748
+            },
+            "students_with_auc": 4441
+          },
+          "ema": {
+            "student_mean": {
+              "LogLoss": 0.6353392073281513,
+              "AUC": 0.6381729579944122,
+              "RMSE": 0.4649465343767175
+            },
+            "pooled": {
+              "LogLoss": 0.5504244368345319,
+              "AUC": 0.7478302898191643,
+              "RMSE": 0.43101260981740636
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.02,
+            "gain": 1.0,
+            "dev_student_mean_logloss": 0.6400698112862226,
+            "delta_student_mean_logloss": -0.0001774663534605608,
+            "bca_99_ci": [
+              -0.0002890491936162943,
+              -7.401052493364731e-05
+            ],
+            "share_students_improved": 0.37612189522020456,
+            "students_improved": 1802
+          },
+          "ema_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.6441505789865777,
+              "AUC": 0.6107150486083036,
+              "RMSE": 0.46802337836078706
+            },
+            "pooled": {
+              "LogLoss": 0.5548085276697231,
+              "AUC": 0.7438001492682207,
+              "RMSE": 0.433105660024156
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.08,
+            "gain": 4.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": 0.008633905304965732,
+            "bca_99_ci": [
+              0.007543937398155027,
+              0.009667020343320593
+            ],
+            "share_students_improved": 0.26737633061991234,
+            "students_improved": 1281
+          },
+          "strict-lag": {
+            "student_mean": {
+              "LogLoss": 0.6350902112080209,
+              "AUC": 0.638376271840011,
+              "RMSE": 0.46487952586847947
+            },
+            "pooled": {
+              "LogLoss": 0.5499025277547878,
+              "AUC": 0.7486593548817427,
+              "RMSE": 0.4308188663332381
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.02,
+            "gain": 4.0,
+            "dev_student_mean_logloss": 0.6395571259470959,
+            "delta_student_mean_logloss": -0.000426462473590997,
+            "bca_99_ci": [
+              -0.0006309424752850819,
+              -0.0002335672355581561
+            ],
+            "share_students_improved": 0.20350657482780213,
+            "students_improved": 975
+          },
+          "strict-lag_anki_frozen": {
+            "student_mean": {
+              "LogLoss": 0.6350501075362864,
+              "AUC": 0.6395036527228308,
+              "RMSE": 0.4648614882298267
+            },
+            "pooled": {
+              "LogLoss": 0.5498004197740057,
+              "AUC": 0.7486898011027648,
+              "RMSE": 0.4307320837919341
+            },
+            "students_with_auc": 4441,
+            "alpha": 0.02,
+            "gain": 2.0,
+            "dev_student_mean_logloss": null,
+            "delta_student_mean_logloss": -0.00046656614532544625,
+            "bca_99_ci": [
+              -0.0005863807670627039,
+              -0.0003567367224503815
+            ],
+            "share_students_improved": 0.22500521811730329,
+            "students_improved": 1078
+          }
+        }
+      }
+    }
+  }
+}
