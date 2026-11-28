@@ -13,7 +13,7 @@ Widely deployed spaced-repetition models such as FSRS (Anki) and Half-Life Regre
 We show that this omission is costly and cheap to fix.
 A single per-learner state, an exponential moving average of the base model's residuals that is updated after every answer, shifts the base model's logit.
 With two hyperparameters tuned on 25 users and then frozen, it reduces FSRS-7 log loss by 8.6\% on 575 held-out Anki users of the open srs-benchmark (546/575 users improved; paired 99\% CI excludes zero).
-This brings a 34-parameter model ahead of GRU, LSTM and a 2.7M-parameter RWKV variant; the only model that remains better is RWKV-Instant, which also sees other cards' outcomes.
+On users 26--200, where published per-user results of all comparators are available, this brings a 34-parameter model ahead of GRU, LSTM and a 2.8M-parameter RWKV variant; the only model that remains better is RWKV-Instant, which also sees other cards' outcomes.
 The correction transfers to FSRS-6 and to Duolingo HLR ($-3.3\%$) without changing the base model.
 It gives almost nothing on knowledge-tracing baselines that already encode learner history ($-0.4\%$ on ASSISTments, $-0.03\%$ on EdNet).
 We therefore attribute the gain to a specific blind spot, cross-item session state, rather than to a generally better predictor.
@@ -34,7 +34,7 @@ We ask whether combining the two closes the gap to large sequence models, and wh
 
 \section{Method}
 For learner $u$, order all interactions chronologically across items.
-Let $p_t$ be the base model's prediction for interaction $t$ and $y_t\in\{0,1\}$ its outcome.
+Let $p_t$ be the base model's prediction for interaction $t$ and $y_t$ its outcome ($y_t\in\{0,1\}$; for Duolingo, the fraction of correct answers in the session trace).
 The corrected prediction and the state update are
 \begin{align}
 \hat p_t &= \sigma\big(\operatorname{logit}(p_t) + g\, s_t\big), \\
@@ -44,11 +44,11 @@ $\hat p_t$ depends only on outcomes before $t$, the same predict--observe--updat
 In the \emph{strict-lag} variant, $s$ is frozen within a day (or session), so it uses only earlier days; this is the information available when an interval is scheduled.
 
 \section{Experimental setup}
-\textbf{Anki.} srs-benchmark commit \texttt{57c0b07}, dataset \texttt{anki-revlogs-10k}, FSRS-7 with recency weighting, fractional intervals, and the test set equalized to non-same-day reviews; per-review predictions come from the benchmark's \texttt{TimeSeriesSplit} folds.
+\textbf{Anki.} srs-benchmark commit \texttt{57c0b07}, dataset \texttt{anki-revlogs-10k}, FSRS-7 with recency weighting, fractional intervals, and test reviews aligned to the benchmark's day-resolution split (\texttt{--equalize\_test\_with\_non\_secs}); per-review predictions come from the benchmark's \texttt{TimeSeriesSplit} folds.
 $a=0.08$, $g=4$ (strict-lag: $a=0.02$, $g=2$) were chosen on users 1--25 and never retuned.
 Metrics are the benchmark's per-user means of log loss, RMSE(bins) and AUC; confidence intervals are 99\% BCa bootstraps over paired users.
 
-\textbf{Leakage audit.} We found no duplicated test reviews across folds; each card appears at most once per test day, so same-day signal comes only from \emph{other} cards already answered; \texttt{day\_offset} is monotone in review order; replaying MOVING-AVG from our exports reproduces the published value to six decimals; and a unit test confirms that changing current or future labels never changes earlier predictions.
+\textbf{Leakage audit.} We found no duplicated test reviews across folds; each card appears at most once per test day, so same-day signal comes only from \emph{other} cards already answered; \texttt{day\_offset} is monotone in review order; replaying MOVING-AVG from our exports, with the benchmark's pre-test warm-up reviews restored, reproduces the published value to six decimals; and a unit test confirms that changing current or future labels never changes earlier predictions.
 
 \textbf{Other datasets.} Duolingo HLR traces~\cite{hlr}, ASSISTments 2009--10 and an EdNet KT1 sample~\cite{ednet}, split by student into 50\% fit, 10\% tune and 40\% test.
 Base models: HLR; an item+skill logistic model; and a history-aware logistic model (Best-LR/PFA-style features~\cite{gervet}).
@@ -63,8 +63,8 @@ FSRS-7 recency & 34 & 0.3422 & 0.0586 & 0.722\\
 MOVING-AVG & 0 & 0.3374 & 0.0580 & 0.703\\
 GRU & 503 & 0.3383 & 0.0555 & 0.732\\
 LSTM & 8869 & 0.3384 & 0.0539 & 0.729\\
-RWKV-Curve & 2.7M & 0.3224 & 0.0548 & 0.767\\
-RWKV-Instant & 2.7M & \textbf{0.2776} & \textbf{0.0250} & \textbf{0.834}\\
+RWKV-Curve & 2.8M & 0.3224 & 0.0548 & 0.767\\
+RWKV-Instant & 2.8M & \textbf{0.2775} & \textbf{0.0250} & \textbf{0.834}\\
 FSRS-7 + strict-lag EMA & 34+2 & 0.3355 & 0.0538 & 0.733\\
 FSRS-7 + EMA & 34+2 & 0.3111 & 0.0408 & 0.772\\\bottomrule
 \end{tabular}
@@ -73,7 +73,7 @@ FSRS-7 + EMA & 34+2 & 0.3111 & 0.0408 & 0.772\\\bottomrule
 
 On all 575 held-out users (26--600), log loss drops from 0.3522 to 0.3218 ($\Delta=-0.0305$, 99\% CI $[-0.0381,-0.0248]$; 546/575 users improved), RMSE(bins) from 0.0611 to 0.0431, and AUC rises from 0.721 to 0.770.
 Strict-lag gives $\Delta=-0.0068$ $[-0.0094,-0.0053]$ (519/575 improved).
-Applied unchanged to FSRS-6 (users 26--75), log loss drops from 0.3606 to 0.3204 and all 50 users improve.
+Applied unchanged to FSRS-6 (users 26--75), log loss drops from 0.3606 to 0.3203 and all 50 users improve.
 
 \textbf{Where the gain comes from.}
 The gain grows with position in the day: slightly negative on the first review, and $+0.022$ log loss after the 50th.
@@ -100,7 +100,7 @@ EdNet & history-aware & $-0.0002$ $[-0.0003,-0.0001]$\\\bottomrule
 \end{table}
 
 \section{Discussion and limitations}
-Every srs-benchmark model except RWKV is card-local; even the 34-feature logistic regression only uses the current card's history.
+Apart from the trivial AVG and MOVING-AVG baselines, every trained srs-benchmark model except RWKV is card-local; even the 34-feature logistic regression only uses the current card's history.
 RWKV-Instant, the strongest model, does see other cards' outcomes through a user-wide recurrent state.
 Our results suggest that a large part of the gap between per-card models and RWKV comes from this cross-item state, and that two parameters recover a substantial share of it.
 Knowledge-tracing models that already track learner history gain little, which supports this explanation.

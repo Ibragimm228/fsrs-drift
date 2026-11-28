@@ -1,6 +1,6 @@
 # fsrs-drift: user-level drift correction for spaced-repetition models
 
-**Finding.** Per-card memory models (FSRS) ignore a strong, cheap signal: how the *user* is doing right now across *all* cards. A 2-hyperparameter online correction on top of FSRS-7 cuts held-out LogLoss by **8.6%** (575 held-out users) on the open [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) (Anki, `anki-revlogs-10k`), moving a 34-parameter model past GRU, LSTM and the 2.7M-parameter RWKV-Curve. It does not beat RWKV-Instant.
+**Finding.** Per-card memory models (FSRS) ignore a strong, cheap signal: how the *user* is doing right now across *all* cards. A 2-hyperparameter online correction on top of FSRS-7 cuts held-out LogLoss by **8.6%** (575 held-out users) on the open [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) (Anki, `anki-revlogs-10k`), moving a 34-parameter model past GRU, LSTM and the 2.8M-parameter RWKV-Curve. It does not beat RWKV-Instant.
 
 ## Method
 
@@ -28,8 +28,8 @@ Metrics are per-user means: LogLoss ↓ / RMSE(bins) ↓ / AUC ↑. Baselines ar
 | MOVING-AVG | 0 | 0.3374 | 0.0580 | 0.7033 |
 | GRU | 503 | 0.3383 | 0.0555 | 0.7323 |
 | LSTM | 8869 | 0.3384 | 0.0539 | 0.7292 |
-| RWKV-Curve | 2.7M | 0.3224 | 0.0548 | 0.7673 |
-| RWKV-Instant | 2.7M | **0.2776** | **0.0250** | **0.8335** |
+| RWKV-Curve | 2.8M | 0.3224 | 0.0548 | 0.7673 |
+| RWKV-Instant | 2.8M | **0.2775** | **0.0250** | **0.8335** |
 | FSRS-7 recency + strict-lag EMA | 34+2 | 0.3355 | 0.0538 | 0.7329 |
 | **FSRS-7 recency + EMA** | 34+2 | **0.3111** | 0.0408 | 0.7722 |
 
@@ -39,7 +39,7 @@ Users 51–200 (fully frozen replication): ΔLogLoss = −0.0299, 99% BCa CI [�
 
 **All held-out users 26–600 (575):** LogLoss 0.3522 → 0.3218, ΔLogLoss −0.0305 [−0.0381, −0.0248], 546/575 improved; RMSE(bins) 0.0611 → 0.0431; AUC 0.721 → 0.770.
 
-**Transfer to FSRS-6, no retuning** (users 26–75): LogLoss 0.3606 → 0.3204, all 50 users improved.
+**Transfer to FSRS-6, no retuning** (users 26–75): LogLoss 0.3606 → 0.3203, all 50 users improved.
 
 ![calibration](results/calibration.png)
 
