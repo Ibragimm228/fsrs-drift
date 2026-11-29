@@ -12,8 +12,8 @@
 Widely deployed spaced-repetition models such as FSRS (Anki) and Half-Life Regression (Duolingo) predict recall for each item independently and ignore how a learner is performing across items right now.
 We show that this omission is costly and cheap to fix.
 A single per-learner state, an exponential moving average of the base model's residuals that is updated after every answer, shifts the base model's logit.
-With two hyperparameters tuned on 25 users and then frozen, it reduces FSRS-7 log loss by 8.6\% on 575 held-out Anki users of the open srs-benchmark (546/575 users improved; paired 99\% CI excludes zero).
-On users 26--200, where published per-user results of all comparators are available, this brings a 34-parameter model ahead of GRU, LSTM and a 2.8M-parameter RWKV variant; the only model that remains better is RWKV-Instant, which also sees other cards' outcomes.
+With two hyperparameters tuned on 25 users and then frozen, it reduces FSRS-7 log loss by 7.85\% on 9{,}974 held-out Anki users of the open srs-benchmark (9{,}507 users improved; paired 99\% CI excludes zero).
+On the same held-out users it beats GRU, LSTM and RWKV-Curve on log loss, but not RWKV-Instant, which also sees other cards' outcomes.
 The correction transfers to FSRS-6 and to Duolingo HLR ($-3.3\%$) without changing the base model.
 It gives almost nothing on knowledge-tracing baselines that already encode learner history ($-0.4\%$ on ASSISTments, $-0.03\%$ on EdNet).
 We therefore attribute the gain to a specific blind spot, cross-item session state, rather than to a generally better predictor.
@@ -44,11 +44,12 @@ $\hat p_t$ depends only on outcomes before $t$, the same predict--observe--updat
 In the \emph{strict-lag} variant, $s$ is frozen within a day (or session), so it uses only earlier days; this is the information available when an interval is scheduled.
 
 \section{Experimental setup}
-\textbf{Anki.} srs-benchmark commit \texttt{57c0b07}, dataset \texttt{anki-revlogs-10k}, FSRS-7 with recency weighting, fractional intervals, and test reviews aligned to the benchmark's day-resolution split (\texttt{--equalize\_test\_with\_non\_secs}); per-review predictions come from the benchmark's \texttt{TimeSeriesSplit} folds.
+\textbf{Anki.} srs-benchmark commit \texttt{57c0b07}, dataset \texttt{anki-revlogs-10k}, FSRS-7 with recency weighting, fractional intervals, and test reviews aligned to the benchmark's day-resolution split. Per-review predictions come from the benchmark's \texttt{TimeSeriesSplit} folds.
 $a=0.08$, $g=4$ (strict-lag: $a=0.02$, $g=2$) were chosen on users 1--25 and never retuned.
+User 4371 had no eligible reviews after day-resolution preprocessing and is absent from the published equalized FSRS-7 results. We scored the remaining 9{,}999 users, of whom 9{,}974 were held out.
 Metrics are the benchmark's per-user means of log loss, RMSE(bins) and AUC; confidence intervals are 99\% BCa bootstraps over paired users.
 
-\textbf{Leakage audit.} We found no duplicated test reviews across folds; each card appears at most once per test day, so same-day signal comes only from \emph{other} cards already answered; \texttt{day\_offset} is monotone in review order; replaying MOVING-AVG from our exports, with the benchmark's pre-test warm-up reviews restored, reproduces the published value to six decimals; and a unit test confirms that changing current or future labels never changes earlier predictions.
+\textbf{Leakage audit.} On users 1--50, we found no duplicated test reviews across folds, no repeated card on the same test day, and no decrease in \texttt{day\_offset} along review order. Replaying MOVING-AVG on users 26--50 with the benchmark's pre-test warm-up reviews restored reproduced the published value to six decimals. A unit test confirms that changing current or future labels never changes earlier predictions.
 
 \textbf{Other datasets.} Duolingo HLR traces~\cite{hlr}, ASSISTments 2009--10 and an EdNet KT1 sample~\cite{ednet}, split by student into 50\% fit, 10\% tune and 40\% test.
 Base models: HLR; an item+skill logistic model; and a history-aware logistic model (Best-LR/PFA-style features~\cite{gervet}).
@@ -57,28 +58,28 @@ Sessions are defined by one-hour gaps (assignment blocks for ASSISTments).
 \section{Results}
 \begin{table}[h]\centering
 \begin{tabular}{lrrrr}\toprule
-Model (Anki, users 26--200) & Params & LogLoss$\downarrow$ & RMSE(bins)$\downarrow$ & AUC$\uparrow$\\\midrule
-FSRS-6 & 21 & 0.3530 & 0.0667 & 0.699\\
-FSRS-7 recency & 34 & 0.3422 & 0.0586 & 0.722\\
-MOVING-AVG & 0 & 0.3374 & 0.0580 & 0.703\\
-GRU & 503 & 0.3383 & 0.0555 & 0.732\\
-LSTM & 8869 & 0.3384 & 0.0539 & 0.729\\
-RWKV-Curve & 2.8M & 0.3224 & 0.0548 & 0.767\\
-RWKV-Instant & 2.8M & \textbf{0.2775} & \textbf{0.0250} & \textbf{0.834}\\
-FSRS-7 + strict-lag EMA & 34+2 & 0.3355 & 0.0538 & 0.733\\
-FSRS-7 + EMA & 34+2 & 0.3111 & 0.0408 & 0.772\\\bottomrule
+Model (held-out Anki users) & Params & LogLoss$\downarrow$ & RMSE(bins)$\downarrow$ & AUC$\uparrow$\\\midrule
+FSRS-6 & 21 & 0.3460 & 0.0653 & 0.7034\\
+FSRS-7 recency & 34 & 0.3369 & 0.0593 & 0.7220\\
+MOVING-AVG & 0 & 0.3369 & 0.0591 & 0.7000\\
+GRU & 503 & 0.3327 & 0.0549 & 0.7323\\
+LSTM & 8869 & 0.3331 & 0.0538 & 0.7329\\
+RWKV-Curve & 2.8M & 0.3192 & 0.0540 & 0.7683\\
+RWKV-Instant & 2.8M & \textbf{0.2773} & \textbf{0.0250} & \textbf{0.8329}\\
+FSRS-7 + strict-lag EMA & 34+2 & 0.3313 & 0.0551 & 0.7315\\
+FSRS-7 + EMA & 34+2 & 0.3104 & 0.0423 & 0.7691\\\bottomrule
 \end{tabular}
-\caption{Same users and identical test reviews; baseline numbers are the benchmark's published per-user results.}
+\caption{Held-out users 26--10{,}000, excluding user 4371. Published baselines match local test-review counts for every user. AUC is averaged over the 9{,}913 users with defined values for all models.}
 \end{table}
 
-On all 575 held-out users (26--600), log loss drops from 0.3522 to 0.3218 ($\Delta=-0.0305$, 99\% CI $[-0.0381,-0.0248]$; 546/575 users improved), RMSE(bins) from 0.0611 to 0.0431, and AUC rises from 0.721 to 0.770.
-Strict-lag gives $\Delta=-0.0068$ $[-0.0094,-0.0053]$ (519/575 improved).
+On the 9{,}974 held-out users (349{,}401{,}085 reviews), log loss drops from 0.3369 to 0.3104 against the local FSRS-7 run ($\Delta=-0.02646$, 99\% BCa CI $[-0.02782,-0.02529]$; 9{,}507 users improved).
+Strict-lag gives $\Delta=-0.00555$ $[-0.00595,-0.00522]$ (9{,}037 users improved).
 Applied unchanged to FSRS-6 (users 26--75), log loss drops from 0.3606 to 0.3203 and all 50 users improve.
 
 \textbf{Where the gain comes from.}
-The gain grows with position in the day: slightly negative on the first review, and $+0.022$ log loss after the 50th.
+On users 26--200 the gain grows with position in the day: slightly negative on the first review, and $+0.022$ log loss after the 50th.
 Reviews with $|s|\ge 0.2$ are 6.6\% of the data and 72.8\% of the improvement.
-Shuffling reviews within each day keeps about two thirds of the gain.
+On users 26--50, shuffling reviews within each day keeps about two thirds of the gain.
 
 \begin{figure}[htbp]
 \centering
@@ -107,10 +108,9 @@ Knowledge-tracing models that already track learner history gain little, which s
 
 Limitations:
 \begin{itemize}
-\item The correction improves outcome prediction, not scheduling directly. At scheduling time only the strict-lag part is available, and it gives about $-2\%$ log loss.
+\item The correction improves outcome prediction, not scheduling directly. The strict-lag variant uses only earlier days and reduces log loss by 1.65\%.
 \item It lowers per-student AUC on the knowledge-tracing baselines.
 \item Hyperparameters are global.
-\item The Anki evaluation currently covers 600 of 10{,}000 users; the full run is in progress.
 \end{itemize}
 
 Within-session signal is still useful for session-level decisions: card ordering, fatigue detection and ``stop for today'' prompts.

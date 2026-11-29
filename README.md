@@ -1,6 +1,6 @@
 # fsrs-drift: user-level drift correction for spaced-repetition models
 
-**Finding.** Per-card memory models (FSRS) ignore a strong, cheap signal: how the *user* is doing right now across *all* cards. A 2-hyperparameter online correction on top of FSRS-7 cuts held-out LogLoss by **8.6%** (575 held-out users) on the open [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) (Anki, `anki-revlogs-10k`), moving a 34-parameter model past GRU, LSTM and the 2.8M-parameter RWKV-Curve. It does not beat RWKV-Instant.
+**Finding.** Per-card memory models (FSRS) ignore a signal: how the *user* is doing right now across *all* cards. A two-hyperparameter online correction on top of FSRS-7 cuts mean LogLoss by **7.85%** on **9,974 held-out users** in the open [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) (Anki, `anki-revlogs-10k`). It beats GRU, LSTM and RWKV-Curve on held-out LogLoss, but not RWKV-Instant.
 
 ## Method
 
@@ -15,35 +15,33 @@ s     = (1 - a) * s + a * (y_t - p_fsrs_t)     # then observe y_t and update
 
 **Strict-lag variant:** the state is frozen within a day, so a prediction only uses outcomes from earlier days (`a = 0.02`, `g = 2`).
 
-**Legality:** this follows the benchmark's own MOVING-AVG protocol (predict → observe → update, one chronological stream per user). Each card appears at most once per day in the test set, so same-day information comes only from *other* cards already answered.
+**Legality:** this follows the benchmark's own MOVING-AVG protocol (predict → observe → update, one chronological stream per user). In the audited exports, each card appears at most once per test day, so same-day information comes only from *other* cards already answered.
 
-## Results (held-out users 26–200)
+## Results (9,974 held-out users, IDs 26–10,000)
 
-Metrics are per-user means: LogLoss ↓ / RMSE(bins) ↓ / AUC ↑. Baselines are the benchmark's published per-user results for the same users and identical test reviews.
+Metrics are per-user means: LogLoss ↓ / RMSE(bins) ↓ / AUC ↑. Published baselines use the same users and match local test-review counts for every user. AUC uses the 9,913 users with a defined value for all models.
 
 | Model | Params | LogLoss | RMSE(bins) | AUC |
 |---|---:|---:|---:|---:|
-| FSRS-6 | 21 | 0.3530 | 0.0667 | 0.6993 |
-| FSRS-7 recency | 34 | 0.3422 | 0.0586 | 0.7221 |
-| MOVING-AVG | 0 | 0.3374 | 0.0580 | 0.7033 |
-| GRU | 503 | 0.3383 | 0.0555 | 0.7323 |
-| LSTM | 8869 | 0.3384 | 0.0539 | 0.7292 |
-| RWKV-Curve | 2.8M | 0.3224 | 0.0548 | 0.7673 |
-| RWKV-Instant | 2.8M | **0.2775** | **0.0250** | **0.8335** |
-| FSRS-7 recency + strict-lag EMA | 34+2 | 0.3355 | 0.0538 | 0.7329 |
-| **FSRS-7 recency + EMA** | 34+2 | **0.3111** | 0.0408 | 0.7722 |
+| FSRS-6 | 21 | 0.3460 | 0.0653 | 0.7034 |
+| FSRS-7 recency | 34 | 0.3369 | 0.0593 | 0.7220 |
+| MOVING-AVG | 0 | 0.3369 | 0.0591 | 0.7000 |
+| GRU | 503 | 0.3327 | 0.0549 | 0.7323 |
+| LSTM | 8869 | 0.3331 | 0.0538 | 0.7329 |
+| RWKV-Curve | 2.8M | 0.3192 | 0.0540 | 0.7683 |
+| RWKV-Instant | 2.8M | **0.2773** | **0.0250** | **0.8329** |
+| FSRS-7 recency + strict-lag EMA | 34+2 | 0.3313 | 0.0551 | 0.7315 |
+| FSRS-7 recency + EMA | 34+2 | 0.3104 | 0.0423 | 0.7691 |
 
-Users 51–200 (fully frozen replication): ΔLogLoss = −0.0299, 99% BCa CI [−0.0442, −0.0212]; 140/150 users improved. Strict-lag: −0.0065 [−0.0102, −0.0044], 131/150.
+**Paired against the local FSRS-7 recency run:** EMA ΔLogLoss **−0.02646** (99% BCa CI [−0.02782, −0.02529]); **9,507/9,974** users improved (95.32%). Strict-lag ΔLogLoss **−0.00555** [−0.00595, −0.00522]; **9,037/9,974** improved (90.61%).
 
-**Scale-up, users 201–600 (frozen, never seen):** LogLoss 0.3566 → 0.3264, ΔLogLoss −0.0302 [−0.0401, −0.0237], 381/400 users improved; strict-lag −0.0068 [−0.0102, −0.0050], 364/400.
-
-**All held-out users 26–600 (575):** LogLoss 0.3522 → 0.3218, ΔLogLoss −0.0305 [−0.0381, −0.0248], 546/575 improved; RMSE(bins) 0.0611 → 0.0431; AUC 0.721 → 0.770.
+[Full results](results/full10k.json) include the held-out metrics and the descriptive table for all 9,999 scorable users, including the 25 tuning users.
 
 **Transfer to FSRS-6, no retuning** (users 26–75): LogLoss 0.3606 → 0.3203, all 50 users improved.
 
-![calibration](results/calibration.png)
+![Calibration on held-out users 26–200](results/calibration.png)
 
-## Where the gain comes from
+## Where the gain comes from (early held-out subsets)
 
 - It grows with position in the day: −0.003 on the first review (slightly worse), +0.010 (reviews 2–10), +0.017 (11–50), +0.022 (51+).
 - Reviews with a large state (|s| ≥ 0.2) are 6.6% of the data but 72.8% of the improvement: bad (or good) streaks within a session.
@@ -51,15 +49,14 @@ Users 51–200 (fully frozen replication): ΔLogLoss = −0.0299, 99% BCa CI [�
 
 ## Leakage checks
 
-- No duplicate reviews across folds; test counts match the published runs for every user.
-- `day_offset` is non-decreasing along the review order; each card at most once per day.
-- Replaying MOVING-AVG from the exports reproduces the published value to 6 decimals.
+- Test counts match the published runs for all 9,999 scorable users. In the initial audit (users 1–50), no reviews were duplicated across folds, `day_offset` was non-decreasing, and no card appeared more than once per day.
+- Replaying MOVING-AVG with the pre-test warm-up rows restored reproduced the published LogLoss to six decimals on users 26–50.
 - Unit test: changing the current or future labels never changes past predictions.
 - Metric code reproduces upstream `utils.evaluate` in 48/48 comparisons.
 
 ## Limitations
 
-- 600 of the 10k users; the full 10k run (~80 CPU-hours) is the next step.
+- User 4371 is excluded: the pinned benchmark's day-resolution preprocessing leaves no eligible reviews for that user, who is also absent from the published equalized FSRS-7 results.
 - This is a gain in **predicting the outcome of a review**, not yet in scheduling. Intervals are chosen days in advance, when today's state is unknown; only the strict-lag part is available then. The full version matters for in-session decisions: card ordering, fatigue detection, "stop for today", load balancing.
 - Hyperparameters are global; per-user tuning was not tried.
 
